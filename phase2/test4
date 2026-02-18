@@ -1,0 +1,77 @@
+# Set display slots
+S 5
+
+# Create genres
+G 1 "Fantasy"
+G 2 "SciFi"
+
+# Create books
+BK 101 1 "The Hobbit"
+BK 102 1 "The Witcher"
+BK 201 2 "Dune"
+BK 202 2 "Neuromancer"
+
+# Create members
+M 1 "Alice"
+M 2 "Bob"
+
+# Loans
+L 1 101        # Alice -> The Hobbit
+L 1 201        # Alice -> Dune
+L 2 102        # Bob   -> The Witcher
+
+# Check member loans (Phase 1 functionality)
+PM 1
+PM 2
+
+# Check genre books initial (avg = 0)
+PG 1
+PG 2
+
+# Returns with valid scores (builds avg + heap + stats + activity)
+R 1 101 9 ok   # The Hobbit: score 9
+R 1 201 8 ok   # Dune: score 8
+R 2 102 10 ok  # The Witcher: score 10
+
+# Display selection (Phase 1 D/PD)
+D
+PD
+
+# Invalid score test (should count as invalid review, no rating change)
+L 2 201
+R 2 201 15 ok  # invalid score -> invalid_count++
+
+# NA score test (return with NA, no rating)
+L 1 202
+R 1 202 NA ok  # Neuromancer returned, αλλά χωρίς score
+
+# Lost book test (removed from heap, lost_flag=1, lost_count++)
+L 2 201
+R 2 201 5 lost
+
+# Test F <title> (AVL search)
+F "The Hobbit"
+F "Dune"
+F "Nonexistent Book"
+
+# Test TOP <k> from RecommendationHeap
+TOP 3
+
+# Test AM (active members: loans + reviews)
+AM
+
+# Update title U <bid> "<new_title>"
+U 101 "The Hobbit: Revised"
+
+# Search with new title (AVL updated)
+F "The Hobbit: Revised"
+F "The Hobbit"   # should now be NOT FOUND
+
+# System stats
+X
+
+# Free everything
+BF
+
+# After BF, you can still call X to see stats reset
+X
